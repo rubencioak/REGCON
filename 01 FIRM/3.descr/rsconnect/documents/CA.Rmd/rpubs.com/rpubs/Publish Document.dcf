@@ -1,0 +1,10 @@
+name: Publish Document
+title:
+username:
+account: rpubs
+server: rpubs.com
+hostUrl: rpubs.com
+appId: https://api.rpubs.com/api/v1/document/1302325/1dd4d67eb1544b03b12985eddffacab4
+bundleId: https://api.rpubs.com/api/v1/document/1302325/1dd4d67eb1544b03b12985eddffacab4
+url: http://rpubs.com/rubencioak/1302325
+version: 1

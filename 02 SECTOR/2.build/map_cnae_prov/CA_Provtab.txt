@@ -1,0 +1,147 @@
+01	Álava	01	Álava
+02	Albacete	02	Albacete
+03	Alicante/Alacant	03	Alicante/Alacant
+04	Almería	04	Almería
+05	Ávila	05	Ávila
+06	Badajoz	06	Badajoz
+07	Balears (Illes)	07	Balears (Illes)
+08	Barcelona	08	Barcelona
+09	Burgos	09	Burgos
+10	Cáceres	10	Cáceres
+11	Cádiz	11	Cádiz
+12	Castellón/Castelló	12	Castellón/Castelló
+13	Ciudad Real	13	Ciudad Real
+14	Córdoba	14	Córdoba
+15	Coruña (A)	15	Coruña (A)
+16	Cuenca	16	Cuenca
+17	Girona	17	Girona
+18	Granada	18	Granada
+19	Guadalajara	19	Guadalajara
+20	Guipúzcoa	20	Guipúzcoa
+21	Huelva	21	Huelva
+22	Huesca	22	Huesca
+23	Jaén	23	Jaén
+24	León	24	León
+25	Lleida	25	Lleida
+26	Rioja (La)	26	Rioja (La)
+27	Lugo	27	Lugo
+28	Madrid	28	Madrid
+29	Málaga	29	Málaga
+30	Murcia	30	Murcia
+31	Navarra	31	Navarra
+32	Ourense	32	Ourense
+33	Asturias	33	Asturias
+34	Palencia	34	Palencia
+35	Palmas (Las)	35	Palmas (Las)
+36	Pontevedra	36	Pontevedra
+37	Salamanca	37	Salamanca
+38	Santa Cruz de Tenerife	38	Santa Cruz de Tenerife
+39	Cantabria	39	Cantabria
+40	Segovia	40	Segovia
+41	Sevilla	41	Sevilla
+42	Soria	42	Soria
+43	Tarragona	43	Tarragona
+44	Teruel	44	Teruel
+45	Toledo	45	Toledo
+46	Valencia/València	46	Valencia/València
+47	Valladolid	47	Valladolid
+48	Vizcaya	48	Vizcaya
+49	Zamora	49	Zamora
+50	Zaragoza	50	Zaragoza
+51	Ceuta	51	Ceuta
+52	Melilla	52	Melilla
+71	Andalucía	04	Almería
+71	Andalucía	11	Cádiz
+71	Andalucía	14	Córdoba
+71	Andalucía	18	Granada
+71	Andalucía	21	Huelva
+71	Andalucía	23	Jaén
+71	Andalucía	29	Málaga
+71	Andalucía	41	Sevilla
+72	Aragón	22	Huesca
+72	Aragón	44	Teruel
+72	Aragón	50	Zaragoza
+75	Canarias	35	Palmas (Las)
+75	Canarias	38	Santa Cruz de Tenerife
+77	Castilla-La Mancha	02	Albacete
+77	Castilla-La Mancha	13	Ciudad Real
+77	Castilla-La Mancha	16	Cuenca
+77	Castilla-La Mancha	19	Guadalajara
+77	Castilla-La Mancha	45	Toledo
+78	Castilla y León	05	Ávila
+78	Castilla y León	09	Burgos
+78	Castilla y León	24	León
+78	Castilla y León	34	Palencia
+78	Castilla y León	37	Salamanca
+78	Castilla y León	40	Segovia
+78	Castilla y León	42	Soria
+78	Castilla y León	47	Valladolid
+78	Castilla y León	49	Zamora
+79	Cataluña	08	Barcelona
+79	Cataluña	17	Girona
+79	Cataluña	25	Lleida
+79	Cataluña	43	Tarragona
+80	Comunitat Valenciana	03	Alicante/Alacant
+80	Comunitat Valenciana	12	Castellón/Castelló
+80	Comunitat Valenciana	46	Valencia/València
+81	Extremadura	06	Badajoz
+81	Extremadura	10	Cáceres
+82	Galicia	15	Coruña (A)
+82	Galicia	27	Lugo
+82	Galicia	32	Ourense
+82	Galicia	36	Pontevedra
+86	País Vasco	01	Álava
+86	País Vasco	20	Guipúzcoa
+86	País Vasco	48	Vizcaya
+99	Estatal	01	Álava
+99	Estatal	02	Albacete
+99	Estatal	03	Alicante/Alacant
+99	Estatal	04	Almería
+99	Estatal	05	Ávila
+99	Estatal	06	Badajoz
+99	Estatal	07	Balears (Illes)
+99	Estatal	08	Barcelona
+99	Estatal	09	Burgos
+99	Estatal	10	Cáceres
+99	Estatal	11	Cádiz
+99	Estatal	12	Castellón/Castelló
+99	Estatal	13	Ciudad Real
+99	Estatal	14	Córdoba
+99	Estatal	15	Coruña (A)
+99	Estatal	16	Cuenca
+99	Estatal	17	Girona
+99	Estatal	18	Granada
+99	Estatal	19	Guadalajara
+99	Estatal	20	Guipúzcoa
+99	Estatal	21	Huelva
+99	Estatal	22	Huesca
+99	Estatal	23	Jaén
+99	Estatal	24	León
+99	Estatal	25	Lleida
+99	Estatal	26	Rioja (La)
+99	Estatal	27	Lugo
+99	Estatal	28	Madrid
+99	Estatal	29	Málaga
+99	Estatal	30	Murcia
+99	Estatal	31	Navarra
+99	Estatal	32	Ourense
+99	Estatal	33	Asturias
+99	Estatal	34	Palencia
+99	Estatal	35	Palmas (Las)
+99	Estatal	36	Pontevedra
+99	Estatal	37	Salamanca
+99	Estatal	38	Santa Cruz de Tenerife
+99	Estatal	39	Cantabria
+99	Estatal	40	Segovia
+99	Estatal	41	Sevilla
+99	Estatal	42	Soria
+99	Estatal	43	Tarragona
+99	Estatal	44	Teruel
+99	Estatal	45	Toledo
+99	Estatal	46	Valencia/València
+99	Estatal	47	Valladolid
+99	Estatal	48	Vizcaya
+99	Estatal	49	Zamora
+99	Estatal	50	Zaragoza
+99	Estatal	51	Ceuta
+99	Estatal	52	Melilla

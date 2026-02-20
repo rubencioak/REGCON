@@ -1,0 +1,14 @@
+\frametitle{Drop of observations}
+\protect\hypertarget{drop-of-observations-1}{}
+Finally, observations not informed and with all info missing are dropped
+from the analysis.
+
+\begin{verbatim}
+## # A tibble: 2 x 4
+##   informed   val     n   freq
+##   <lgl>    <dbl> <int>  <dbl>
+## 1 FALSE        0   903 0.0430
+## 2 TRUE         1 20086 0.957
+\end{verbatim}
+
+In the end, we end up with 20086 CBA at a firm level.

@@ -1,0 +1,361 @@
+---
+title: "CBA negotiations"
+author: "Rubén Pérez Sanz"
+date: "2025-11-07"
+output: html_document
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE)
+```
+
+```{r load-packages, message = FALSE}
+library(dplyr)
+library(ggplot2)
+library(ggpmisc)
+library(statsr)
+library(readxl)
+library(expss)
+library(stringr)
+library(zoo)
+```
+
+```{r theme}
+mytheme <- theme_gray 
+theme_update(
+    plot.title = element_text(
+        family = 'serif',
+        face = 'bold.italic',
+        colour = 'grey25',
+        size = '18'
+    ),
+    axis.title = element_text(
+        family = 'serif',
+        face = 'bold',
+        colour = 'grey25',
+        size = '12'
+    ),
+    axis.text = element_text(
+        family = 'serif',
+        colour = 'grey35',
+        size = '10'
+    ),
+    legend.title = element_text(
+        family = 'serif',
+        colour = 'grey25',
+        face = 'bold',
+        size = '12'
+    ),
+    legend.text = element_text(
+        family = 'serif',
+        colour = 'grey35',
+        size = '10'
+    )
+)
+```
+
+```{r pahts}
+dell <- 1 
+if (dell == 1) {
+    computer <- "C:/Users/ruben.perezs/"
+} else {
+    computer <- "C:/Users/lenovo/"
+}
+
+setwd(paste0(computer,"Dropbox/WORK/data/REGCON/Codes/01 FIRM/3.descr"))
+Main_path   <- paste(computer, "Dropbox/WORK/data/REGCON", sep = "")
+raw_path	  <- paste(computer, "Dropbox/WORK/data/REGCON/RAW files", sep = "")
+```
+
+```{r load-cba-data}
+load(paste(Main_path, "/Files/FIRM/built/regconfirm_built.R", sep = ""))
+
+source(paste(Main_path, "/Codes/FIRM/2.build/cnae/aux_cnae_alphanum.R", sep = ""))
+```
+
+## Descriptives
+
+The main purpose of this document is to have a rough idea of what are the duration
+of negotiations and their timing.
+
+### Duration of the validity of the CBA
+
+```{r durval }
+
+REGCON_FIRM2 <- REGCON_FIRM %>% 
+    select(c('dtstrval','dtendval', 'dtstrnego', 'dtsingca')) %>%
+    mutate(
+        durval = as.numeric(dtendval-dtstrval), 
+        durnego = as.numeric(dtsingca-dtstrnego),
+        delay = as.numeric(dtsingca - dtstrval),
+        advance = as.numeric(dtstrnego - dtstrval)) %>%
+    filter(
+        durval<1826, 
+        durnego>=0, durnego <1826,
+        delay >=-730, delay <= 1460)
+
+REGCON_FIRM2 <- REGCON_FIRM2 %>%
+  mutate(durval = if (inherits(durval, "difftime")) {
+    as.numeric(durval, units = "days")
+  } else {
+    as.numeric(durval)
+  })
+
+
+t<-REGCON_FIRM2 %>%
+  summarise(
+    n          = sum(!is.na(durval)),
+    mean       = mean(durval,  na.rm = TRUE),     # stays difftime
+    sd         = sd(as.numeric(durval), na.rm = TRUE),
+    min        = min(durval,  na.rm = TRUE),     # stays difftime
+    p25        = quantile(as.numeric(durval), 0.25, na.rm = TRUE),
+    median     = median(durval, na.rm = TRUE),    # stays difftime
+    p75        = quantile(as.numeric(durval), 0.75, na.rm = TRUE),
+    max        = max(durval,  na.rm = TRUE),     # stays difftime
+  )
+knitr::kable(t, 
+             digits = 0, 
+             format.args = list(big.mark = ",", scientific = FALSE),
+             caption = "Duration of validity in days")
+
+# ggplot(data = REGCON_FIRM2, aes(x=durval)) +
+#     geom_bar()  +
+#   scale_x_continuous(
+#     limits = c(330, 1860),
+#     breaks = seq(0, 1826, by = 365)
+#   ) +
+#   scale_y_continuous(
+#     limits = c(0, 2000),
+#     breaks = seq(0, 2000, by = 500)
+#   ) 
+
+# df = your data frame; 'duration' is a numeric variable in days in [0, 3650]
+ggplot(data = REGCON_FIRM2, aes(x = durval)) +
+  geom_histogram(aes(fill = after_stat(x)),
+                 binwidth = 30,  # ≈ monthly bins; tweak as you like
+                 boundary = 0,
+                 color = "white", linewidth = 0.2) +
+  scale_fill_viridis_c(name = "Duration (days)", option = "plasma") +
+  scale_x_continuous(
+    limits = c(330, 1860),
+    breaks = seq(0, 1826, by = 365)
+  ) +
+  labs(
+    title = "Validity of CBAs in Spain",
+    x = "Duration (days)",
+    y = "Count"
+  ) +
+  theme_minimal(base_size = 12) +
+    theme(
+    legend.position = c(0.98, 0.85),       # inside the plot: (x, y) in [0,1]
+    legend.justification = c("right", "top"),
+    legend.background = element_rect(fill = "white", color = NA),
+    legend.title = element_text(size = 10),
+    legend.text  = element_text(size = 8)
+  )
+
+```
+
+### Duration of negotiations of the CBA
+
+```{r durnego}
+
+t<-REGCON_FIRM2 %>%
+  summarise(
+    n          = sum(!is.na(durnego)),
+    mean       = mean(durnego,  na.rm = TRUE),     # stays difftime
+    sd         = sd(as.numeric(durnego), na.rm = TRUE),
+    min        = min(durnego,  na.rm = TRUE),     # stays difftime
+    p25        = quantile(as.numeric(durnego), 0.25, na.rm = TRUE),
+    median     = median(durnego, na.rm = TRUE),    # stays difftime
+    p75        = quantile(as.numeric(durnego), 0.75, na.rm = TRUE),
+    max        = max(durnego,  na.rm = TRUE),     # stays difftime
+  )
+knitr::kable(t, 
+             digits = 0, 
+             format.args = list(big.mark = ",", scientific = FALSE),
+             caption = "Duration of negotiations in days")
+
+
+# Assume df has a column 'duration' (numeric days or difftime)
+REGCON_FIRM2 <- REGCON_FIRM2 %>%
+  mutate(durnego = if (inherits(durnego, "difftime")) {
+    as.numeric(durnego, units = "days")
+  } else {
+    as.numeric(durnego)
+  })
+
+exponential_pdf<-function(x, lambda) {
+    return(dexp(x, rate = lambda))
+}
+
+# Estimate exponential rate λ = 1/mean
+lambda_hat <- 1 / mean(REGCON_FIRM2$durnego, na.rm = TRUE)
+
+# Duration graph
+ggplot(data = REGCON_FIRM2, aes(x = durnego)) +
+    geom_histogram(aes(y =..density.., fill = after_stat(x)),
+                    binwidth = 30,  # ≈ monthly bins; tweak as you like
+                    boundary = 0,
+                    linewidth = 0.2) +
+    scale_fill_viridis_c(name = "Duration (days)", option = "viridis") +
+    scale_x_continuous(
+        limits = c(0, 1860),
+        breaks = seq(0, 1826, by = 365)
+    ) +
+    labs(
+        title = "Negotiation of CBAs in Spain",
+        x = "Duration (days)",
+        y = "Count"
+    ) +
+    theme_minimal(base_size = 12) +
+        theme(
+            legend.position = c(0.98, 0.85),       # inside the plot: (x, y) in [0,1]
+            legend.justification = c("right", "top"),
+            legend.background = element_rect(fill = "white", color = NA),
+            legend.title = element_text(size = 10),
+            legend.text  = element_text(size = 8)
+    ) + 
+    stat_function(
+        fun = exponential_pdf, 
+        args = list(lambda = lambda_hat), 
+        color = "red", 
+        size = 1
+    )
+
+```
+
+
+### Delay of signature
+
+Here, it is worth noting that `r round(sum(as.numeric(REGCON_FIRM2$delay>0))/sum(!is.na(REGCON_FIRM2$delay))*100,digits = 1)`% of CBAs are signed after the starting date of validity.
+
+```{r delay}
+
+
+t<-REGCON_FIRM2 %>%
+  summarise(
+    n          = sum(!is.na(delay)),
+    mean       = mean(delay,  na.rm = TRUE),     # stays difftime
+    sd         = sd(as.numeric(delay), na.rm = TRUE),
+    min        = min(delay,  na.rm = TRUE),     # stays difftime
+    p25        = quantile(as.numeric(delay), 0.25, na.rm = TRUE),
+    median     = median(delay, na.rm = TRUE),    # stays difftime
+    p75        = quantile(as.numeric(delay), 0.75, na.rm = TRUE),
+    max        = max(delay,  na.rm = TRUE),     # stays difftime
+  )
+knitr::kable(t, 
+             digits = 0, 
+             format.args = list(big.mark = ",", scientific = FALSE),
+             caption = "Delay of signature")
+
+# Duration graph
+ggplot(data = REGCON_FIRM2, aes(x = delay)) +
+    geom_histogram(aes(fill = after_stat(abs(x))),
+                    binwidth = 30,  # ≈ monthly bins; tweak as you like
+                    boundary = 0,
+                    linewidth = 0.2) +
+    scale_fill_viridis_c(name = "Duration (days)", option = "rocket") +
+    scale_x_continuous(
+        limits = c(-365, 1460),
+        breaks = seq(-1460, 1460, by = 365)
+    ) +
+    labs(
+        title = "Delay of signature",
+        x = "Days",
+        y = "Count"
+    ) +
+    theme_minimal(base_size = 12) +
+        theme(
+            legend.position = c(0.98, 0.85),       # inside the plot: (x, y) in [0,1]
+            legend.justification = c("right", "top"),
+            legend.background = element_rect(fill = "white", color = NA),
+            legend.title = element_text(size = 10),
+            legend.text  = element_text(size = 8)
+    ) +
+    geom_vline(xintercept = 0, color = "red", linewidth = 0.8, linetype = "solid")
+
+```
+
+
+### Advance of negotiations
+
+```{r advance}
+
+t<-REGCON_FIRM2 %>%
+  summarise(
+    n          = sum(!is.na(advance)),
+    mean       = mean(advance,  na.rm = TRUE),     # stays difftime
+    sd         = sd(as.numeric(advance), na.rm = TRUE),
+    min        = min(advance,  na.rm = TRUE),     # stays difftime
+    p25        = quantile(as.numeric(advance), 0.25, na.rm = TRUE),
+    median     = median(advance, na.rm = TRUE),    # stays difftime
+    p75        = quantile(as.numeric(advance), 0.75, na.rm = TRUE),
+    max        = max(advance,  na.rm = TRUE),     # stays difftime
+  )
+knitr::kable(t, 
+             digits = 0, 
+             format.args = list(big.mark = ",", scientific = FALSE),
+             caption = "Advance of negotiations")
+
+# Duration graph
+ggplot(data = REGCON_FIRM2, aes(x = advance)) +
+    geom_histogram(aes(fill = after_stat(abs(x))),
+                    binwidth = 30,  # ≈ monthly bins; tweak as you like
+                    boundary = 0,
+                    linewidth = 0) +
+    scale_fill_viridis_c(name = "Duration (days)", option = "rocket") +
+    scale_x_continuous(
+        limits = c(-1095, 1095),
+        breaks = seq(-1460, 1460, by = 365)
+    ) +
+    labs(
+        title = "Advance of negotiations",
+        x = "Days",
+        y = "Count"
+    ) +
+    theme_minimal(base_size = 12) +
+        theme(
+            legend.position = c(0.98, 0.85),       # inside the plot: (x, y) in [0,1]
+            legend.justification = c("right", "top"),
+            legend.background = element_rect(fill = "white", color = NA),
+            legend.title = element_text(size = 10),
+            legend.text  = element_text(size = 8)
+    ) +
+    geom_vline(xintercept = 0, color = "red", linewidth = 0.8, linetype = "solid")
+
+```
+
+
+
+### Duration of neg vs delay
+
+```{r dur vs delay}
+
+ggplot(data = REGCON_FIRM2, aes(y=durnego, x= delay)) +
+    geom_point(color="#F8766D") +
+    geom_abline(intercept =0 , slope = 1, color='red', linewidth = 1) +
+    theme_minimal(base_size = 12) 
+
+ggplot(data = REGCON_FIRM2, aes(y=durnego, x= advance)) +
+    geom_point(color="#00BFC4")+
+    geom_abline(intercept =0 , slope = -1, color='red', linewidth = 1) +
+    scale_x_continuous(
+        limits = c(-1825, 1460),
+        breaks = seq(-1825, 1460, by = 365)
+    ) +
+    theme_minimal(base_size = 12) 
+
+ggplot(data = REGCON_FIRM2, aes(y=delay, x= advance)) +
+    geom_point(color="#619CFF") +
+    geom_abline(intercept =0 , slope = 1, color='red', linewidth = 1) +
+    scale_x_continuous(
+        limits = c(-1825, 1460),
+        breaks = seq(-1825, 1460, by = 365)
+    ) +
+    theme_minimal(base_size = 12) 
+
+```

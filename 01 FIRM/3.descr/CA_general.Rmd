@@ -1,0 +1,334 @@
+---
+title: "Collective Bargained Agreements"
+author: "Rubén Pérez Sanz"
+date: "2023-06-27"
+output: html_document
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE)
+```
+
+```{r load-packages, message = FALSE}
+library(dplyr)
+library(ggplot2)
+library(ggpmisc)
+library(statsr)
+library(readxl)
+library(expss)
+library(stringr)
+library(zoo)
+```
+
+```{r theme}
+mytheme <- theme_gray 
+theme_update(
+    plot.title = element_text(
+        family = 'serif',
+        face = 'bold.italic',
+        colour = 'grey25',
+        size = '18'
+    ),
+    axis.title = element_text(
+        family = 'serif',
+        face = 'bold',
+        colour = 'grey25',
+        size = '12'
+    ),
+    axis.text = element_text(
+        family = 'serif',
+        colour = 'grey35',
+        size = '10'
+    ),
+    legend.title = element_text(
+        family = 'serif',
+        colour = 'grey25',
+        face = 'bold',
+        size = '12'
+    ),
+    legend.text = element_text(
+        family = 'serif',
+        colour = 'grey35',
+        size = '10'
+    )
+)
+```
+
+```{r pahts}
+dell <- 0 
+if (dell == 1) {
+    computer <- "C:/Users/ruben.perezs/"
+} else {
+    computer <- "C:/Users/lenovo/"
+}
+
+setwd(paste0(computer,"Dropbox/WORK/data/REGCON/Codes/FIRM/3.descr"))
+Main_path   <- paste(computer, "Dropbox/WORK/data/REGCON", sep = "")
+raw_path	<- paste(computer, "Dropbox/WORK/data/REGCON/RAW files", sep = "")
+```
+
+```{r load-cba-data}
+load(paste(Main_path, "/Files/FIRM/built/regconfirm_built.R", sep = ""))
+
+source(paste(Main_path, "/Codes/FIRM/2.build/cnae/aux_cnae_alphanum.R", sep = ""))
+```
+
+# Descriptives of Collective Agreements in Spain
+
+The main purpose of this document is to have an idea of how collective
+agreements work in Spain.
+
+### Duplicates by codca and firmid
+
+The firs table shows the number of repeated CBA, usually they are duplicated because
+they are renegotiated (new text).
+
+The second table shows the number of CBA that a firm has signed, it may be the case
+that it has signed CBA's in different provinces, towns or establishments.
+
+```{r duplicates report}
+
+REGCON_FIRM2 <- REGCON_FIRM %>% 
+    select(c('firmid','codca','idca')) %>% 
+    arrange(codca,idca)
+
+attach(REGCON_FIRM2)
+
+codcadups <- REGCON_FIRM2 %>% 
+    group_by(codca) %>% 
+    summarise(ndups=n())
+
+codcadups <- codcadups %>%
+    group_by(ndups) %>% 
+    summarise(n_codca=n()) 
+
+t<-codcadups %>%
+    mutate(excess = n_codca*(ndups-1)) 
+knitr::kable(t, 
+    digits = 0, 
+    format.args = list(big.mark = ",", scientific = FALSE),
+    caption = "Duplicates by codca")
+
+
+firmdups <- REGCON_FIRM2 %>% 
+    group_by(firmid) %>% 
+    summarise(ndups=n())
+
+firmdups <- firmdups %>%
+    group_by(ndups) %>% 
+    summarise(n_firms=n()) 
+
+t<-firmdups %>%
+    mutate(excess = n_firms*(ndups-1))
+knitr::kable(t, 
+    digits = 0, 
+    format.args = list(big.mark = ",", scientific = FALSE),
+    caption = "Duplicates by firm id")
+
+```
+
+### Duplicates by province, economic activity and firm size.
+
+The firs table shows the number of firms by province, eco act at 4 digit level and firms size in bins
+
+The second table shows the number of firms by province, eco act at 2 digit level and firms size in bins
+
+```{r duplicates by prov-ecoact-size}
+
+# Create coarser variables
+REGCON_FIRM <- REGCON_FIRM %>%
+  mutate(
+    size_bin = cut(size,
+                   breaks = c(-Inf, 9, 49, 99, 249, Inf),
+                   labels = c("1-9", "10-49", "50-99", "100-249", "250+"),
+                   right = TRUE),
+    cnae3 = substr(as.character(cnae4cod), 1, nchar(as.character(cnae4cod)) - 1),
+    cnae2 = substr(as.character(cnae4cod), 1, nchar(as.character(cnae4cod)) - 2)
+  )
+
+REGCON_FIRM <- aux_cnae_alphanum(REGCON_FIRM,REGCON_FIRM$cnae4cod)
+
+# Count number of firms by province, sector, and firm size bin
+firm_counts4 <- REGCON_FIRM %>%
+  group_by(firmprovince, cnae4, size_bin) %>%
+  summarise(n_firms = n(), .groups = "drop")
+
+# Count number of firms by province, coarse sector, and firm size bin
+firm_counts3 <- REGCON_FIRM %>%
+  group_by(firmprovince, cnae3, size_bin) %>%
+  summarise(n_firms = n(), .groups = "drop")
+
+# Count number of firms by province, coarse sector, and firm size bin
+firm_counts2 <- REGCON_FIRM %>%
+  group_by(firmprovince, cnae2, size_bin) %>%
+  summarise(n_firms = n(), .groups = "drop")
+
+# Count number of firms by province, coarse sector, and firm size bin
+firm_counts1 <- REGCON_FIRM %>%
+  group_by(firmprovince, cnaealph, size_bin) %>%
+  summarise(n_firms = n(), .groups = "drop")
+
+# Create interactive tables
+
+library(DT)
+
+datatable(
+  firm_counts4,
+  extensions = c("Buttons"),
+  options = list(
+    dom = "Bfrtip",             # Buttons, filter, table, etc.
+    buttons = c("copy", "csv", "excel", "pdf", "print"),
+    paging = FALSE,             # 🚫 Turn off pagination
+    scrollY = "500px",          # 🧭 Set height (~20 rows tall)
+    scrollX = TRUE,             # ↔ Enable horizontal scroll if needed
+    autoWidth = TRUE
+  ),
+  filter = "top",
+  rownames = FALSE
+)
+
+datatable(
+  firm_counts3,
+  extensions = c("Buttons"),
+  options = list(
+    dom = "Bfrtip",             # Buttons, filter, table, etc.
+    buttons = c("copy", "csv", "excel", "pdf", "print"),
+    paging = FALSE,             # 🚫 Turn off pagination
+    scrollY = "500px",          # 🧭 Set height (~20 rows tall)
+    scrollX = TRUE,             # ↔ Enable horizontal scroll if needed
+    autoWidth = TRUE
+  ),
+  filter = "top",
+  rownames = FALSE
+)
+
+
+datatable(
+  firm_counts2,
+  extensions = c("Buttons"),
+  options = list(
+    dom = "Bfrtip",             # Buttons, filter, table, etc.
+    buttons = c("copy", "csv", "excel", "pdf", "print"),
+    paging = FALSE,             # 🚫 Turn off pagination
+    scrollY = "500px",          # 🧭 Set height (~20 rows tall)
+    scrollX = TRUE,             # ↔ Enable horizontal scroll if needed
+    autoWidth = TRUE
+  ),
+  filter = "top",
+  rownames = FALSE
+)
+
+
+datatable(
+  firm_counts1,
+  extensions = c("Buttons"),
+  options = list(
+    dom = "Bfrtip",             # Buttons, filter, table, etc.
+    buttons = c("copy", "csv", "excel", "pdf", "print"),
+    paging = FALSE,             # 🚫 Turn off pagination
+    scrollY = "500px",          # 🧭 Set height (~20 rows tall)
+    scrollX = TRUE,             # ↔ Enable horizontal scroll if needed
+    autoWidth = TRUE
+  ),
+  filter = "top",
+  rownames = FALSE
+)
+
+```
+
+### Procedure type
+
+The graph below shows how many CAs have been negotiated, depending on:
+
+-   New agreement: the firm didn't have a CA and now it has
+-   New text: the firm had a CA in place, and it has been renegotiated
+
+Looking at the first graphs, many agreements are brand new agreements.
+
+The second graph divides the type of procedure into the agreement nature.
+
+```{r Plot procedure type}
+
+REGCON_FIRM %>% 
+    ggplot(aes(x = proctype, fill = nature)) +
+    geom_bar(position = "stack") +
+    labs(y = "Frequency", x = "Procedure type") +
+    coord_flip()
+
+
+ggplot(data = REGCON_FIRM,aes(x = nature, fill = proctype)) +
+    geom_bar(show.legend = TRUE) +
+    labs(y = "Frequency", x = "Nature of the agreement") +
+    theme(axis.text.x=element_text(angle = 90, hjust = 0)) +
+    coord_flip()
+```
+
+### Functional Scope: level of coverage of CA within the firm
+
+Most CA apply to the entire firm
+
+```{r Plot funcscope}
+REGCON_FIRM2 <- REGCON_FIRM %>% select(c('funcscope'))
+REGCON_FIRM2$funcscope <- str_wrap(REGCON_FIRM2$funcscope, width = 35)
+REGCON_FIRM2 %>% 
+    ggplot(aes(x = funcscope, fill = funcscope)) +
+    geom_bar(show.legend = FALSE) +
+    labs(y = "Frequency", x = "Level of agreement inside the firm") +
+    theme(axis.text.x=element_text(angle = 90, hjust = 0)) +
+    coord_flip()
+
+t<-REGCON_FIRM2 %>% 
+    group_by(funcscope) %>% 
+    summarise(n = n())
+knitr::kable(t, 
+    digits = 0, 
+    format.args = list(big.mark = ",", scientific = FALSE),
+    caption = "Level of the firm CBA")
+```
+
+### Date of publication
+
+```{r dtpubli, message=FALSE}
+tspubli <- REGCON_FIRM %>% 
+    select(c('dtpubli'))%>%
+    mutate(dtpublim = as.yearmon(dtpubli)) %>%
+    group_by(dtpublim) %>%
+    summarise(n = n())
+    
+    ggplot(data = tspubli, aes(x= dtpublim, y=n)) +
+        geom_line() +
+        scale_color_brewer(palette="Paired")+
+        theme_minimal()
+        
+tspubliproc <- REGCON_FIRM %>% 
+    select(c('dtpubli','proctype'))%>%
+    mutate(dtpublim = as.yearmon(dtpubli)) %>%
+    group_by(dtpublim,proctype) %>%
+    summarise(n = n())
+    
+    ggplot(data = tspubliproc, aes(x= dtpublim, y=n, group = proctype)) +
+        geom_line(aes(color=proctype)) +
+        scale_color_brewer(palette="Paired")+
+        theme_minimal()
+        
+    ggplot(data = tspubliproc, aes(x= dtpublim, y=n, fill = proctype)) +
+        geom_area() +
+        scale_color_brewer(palette="Paired") +
+        theme_minimal()
+```
+
+### State of validity
+
+```{r state of validity}
+REGCON_FIRM2 <- REGCON_FIRM %>% 
+    select(c('validity','autoextemp','denounce86temp','denounce86val'))
+attach(REGCON_FIRM2)
+REGCON_FIRM2$validity <- str_wrap(validity, width = 20)
+ggplot(data = REGCON_FIRM2, aes(x=validity, fill=validity)) +
+    geom_bar() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+        theme_minimal()
+```

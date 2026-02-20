@@ -1,0 +1,214 @@
+---
+title: "CBAs and firm size"
+author: "Rubén Pérez Sanz"
+date: "2025-05-01"
+output:
+  html_document: default
+  pdf_document: default
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE)
+```
+
+```{r load-packages, message = FALSE}
+library(dplyr)
+library(ggplot2)
+library(ggpmisc)
+library(statsr)
+library(readxl)
+library(expss)
+library(stringr)
+library(zoo)
+```
+
+```{r theme}
+mytheme <- theme_gray 
+theme_update(
+    plot.title = element_text(
+        family = 'serif',
+        face = 'bold.italic',
+        colour = 'grey25',
+        size = '18'
+    ),
+    axis.title = element_text(
+        family = 'serif',
+        face = 'bold',
+        colour = 'grey25',
+        size = '12'
+    ),
+    axis.text = element_text(
+        family = 'serif',
+        colour = 'grey35',
+        size = '10'
+    ),
+    legend.title = element_text(
+        family = 'serif',
+        colour = 'grey25',
+        face = 'bold',
+        size = '12'
+    ),
+    legend.text = element_text(
+        family = 'serif',
+        colour = 'grey35',
+        size = '10'
+    )
+)
+```
+
+```{r pahts}
+dell <- 1 
+if (dell == 1) {
+    computer <- "C:/Users/ruben.perezs/"
+} else {
+    computer <- "C:/Users/lenovo/"
+}
+
+setwd(paste0(computer,"Dropbox/WORK/data/REGCON/Codes/FIRM/3.descr"))
+Main_path   <- paste(computer, "Dropbox/WORK/data/REGCON", sep = "")
+raw_path	  <- paste(computer, "Dropbox/WORK/data/REGCON/RAW files", sep = "")
+```
+
+```{r load-cba-data}
+load(paste(Main_path, "/Files/FIRM/built/regconfirm_built.R", sep = ""))
+
+source(paste(Main_path, "/Codes/FIRM/2.build/cnae/aux_cnae_alphanum.R", sep = ""))
+```
+
+## Descriptives
+
+### Firm size
+
+In the first graph we see the distribution of firm size up to 500 employees,
+otherwise the histograme would be too distorted.
+
+In the second graph, it is the same but for up to 100 employees to advert the spike
+at 6.
+
+```{r size, echo=FALSE}
+
+REGCON_FIRM2 <- REGCON_FIRM %>% 
+    select(c('size','sizem','sizew','firmid','codca','idca')) %>% 
+    arrange(codca,idca)
+
+REGCON_FIRM2 <- distinct(REGCON_FIRM2,codca, .keep_all = TRUE)
+
+ggplot(data = REGCON_FIRM2, aes(x=size)) +
+    geom_histogram(binwidth=1, aes(fill = after_stat(-x))) +
+    scale_fill_viridis_c(name = "Size", option = "turbo") +
+    theme_minimal(base_size = 12) +
+    xlim(c(0,500))
+
+ggplot(data = REGCON_FIRM2, aes(x=size)) +
+    geom_histogram(binwidth=1, aes(fill = after_stat(-x))) +
+    scale_fill_viridis_c(name = "Size", option = "turbo") +
+    theme_minimal(base_size = 12) +
+    xlim(c(0,100))
+
+t<-REGCON_FIRM2 %>%
+  summarise(
+    n          = sum(!is.na(size)),
+    mean       = mean(size,  na.rm = TRUE),     # stays difftime
+    sd         = sd(as.numeric(size), na.rm = TRUE),
+    min        = min(size,  na.rm = TRUE),     # stays difftime
+    p25        = quantile(as.numeric(size), 0.25, na.rm = TRUE),
+    median     = median(size, na.rm = TRUE),    # stays difftime
+    p75        = quantile(as.numeric(size), 0.75, na.rm = TRUE),
+    max        = max(size,  na.rm = TRUE),     # stays difftime
+  )
+knitr::kable(t, 
+             digits = 0, 
+             format.args = list(big.mark = ",", scientific = FALSE),
+             caption = "Firm size by procedure type")
+
+t<-REGCON_FIRM2 %>% 
+    group_by(size) %>% 
+    summarise(n=n())
+knitr::kable(t[1:15, ], 
+             digits = 0, 
+             format.args = list(big.mark = ",", scientific = FALSE),
+             caption = "Firm size by procedure type")
+
+```
+
+
+### Firm size by procedure type
+
+```{r sizeproc}
+
+REGCON_FIRM2 <- REGCON_FIRM %>% 
+    select(c('size','sizem','sizew','firmid','codca','idca','proctype')) %>% 
+    # filter(proctype == "New Agreement") %>%
+    arrange(codca,idca)
+
+REGCON_FIRM2 <- distinct(REGCON_FIRM2,codca, .keep_all = TRUE)
+
+attach(REGCON_FIRM2)
+
+ggplot(data = REGCON_FIRM2, aes(x=size,y=..density.., fill = proctype, color = proctype))  +
+    geom_histogram(binwidth=5, alpha=.3,position="identity", color=NA) +
+    theme(
+        legend.position = c(0.7, 0.7)
+        ) +
+    labs(
+        x='Workers covered by the CBA (Equivalent to establishment size)',
+        fill = "Procedure type",
+        color = "Procedure type") +
+    theme_minimal(base_size = 12) +
+    xlim(c(0,500)) 
+
+
+ggplot(data = REGCON_FIRM2, aes(x=size,y=..density.., fill = proctype, color = proctype)) +
+    geom_histogram(binwidth=5, alpha=.3,position="identity", color=NA) +
+    theme(
+        legend.position = c(0.7, 0.7)
+        ) +
+    labs(
+        x='Workers covered by the CBA (Equivalent to establishment size)',
+        fill = "Procedure type",
+        color = "Procedure type") +
+    theme_minimal(base_size = 12) +
+    xlim(c(0,100))
+
+
+```
+
+
+### Firm size and working yearly hours
+
+```{r sizedelegates, message=FALSE}
+
+REGCON_FIRM2 <- REGCON_FIRM %>% 
+    select(c('size','sizem','sizew','firmid','codca','idca','proctype','working_yearlyhours')) %>% 
+    # filter(proctype == "New Agreement") %>%
+    arrange(codca,idca) %>% 
+    mutate(lsize = log(size), lhours = log(working_yearlyhours))
+
+REGCON_FIRM2 <- distinct(REGCON_FIRM2,codca, .keep_all = TRUE) %>%
+    filter(working_yearlyhours>= 700 & working_yearlyhours <2000)
+
+attach(REGCON_FIRM2)
+
+ggplot(data = REGCON_FIRM2, aes(x=lsize,y=lhours))  +
+    geom_point(color="cornflowerblue") +
+    geom_smooth(method = lm, se = FALSE, color = "coral") +
+    stat_poly_eq(
+        aes(label = ..eq.label.., color = "coral"), 
+        formula = y ~ x,
+        parse = TRUE
+    ) +
+    theme(
+        legend.position = c(0.7, 0.7)
+        ) +
+    labs(
+        x='Workers covered by the CBA (Equivalent to establishment size)',
+        fill = "Procedure type",
+        color = "Procedure type") 
+    # xlim(c(0,500)) 
+
+
+
+```
